@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4A0614">
+<title>12 · 14 · 26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap">
+<style>
+  :root {
+    --maroon: #4A0614;
+    --wine: #7A0F22;
+    --red: #D81E2C;
+    --blush: #FFD9D2;
+    --gold: #FFC42E;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  body {
+    background: var(--maroon);
+    color: var(--blush);
+    font-family: Caprasimo, "Cooper Black", Georgia, serif;
+    line-height: 1.05;
+  }
+
+  /* Every screen sticks, so the next one slides over it. */
+  .panel {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 8vmin;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* The date */
+  .met { background: var(--maroon); justify-content: space-between; }
+  .date { display: flex; flex-direction: column; font-weight: 400; }
+  .date span {
+    display: flex;
+    align-items: baseline;
+    gap: .08em;
+    font-size: min(26svh, 50vw);
+    line-height: .95;
+    letter-spacing: -.03em;
+  }
+  .date span:nth-child(2) { align-self: flex-end; color: var(--red); }
+  .date small { font-size: 1.1rem; letter-spacing: .08em; color: var(--blush); }
+  .met p { font-size: 1.5rem; }
+
+  /* The reasons */
+  ul { list-style: none; padding: 0; }
+  li {
+    font-size: clamp(2rem, min(12vw, 13svh), 7rem);
+    text-wrap: balance;
+    background: var(--red);
+  }
+  li:nth-child(3n + 2) { background: var(--blush); color: var(--maroon); }
+  li:nth-child(3n) { background: var(--wine); }
+  li.asleep { background: var(--maroon); color: var(--blush); }
+
+  /* The question */
+  .ask { background: var(--red); gap: 8vmin; align-items: flex-start; }
+  .ask h2, dialog p:first-of-type {
+    font-size: clamp(2.8rem, min(15vw, 17svh), 9rem);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  button {
+    font: inherit;
+    font-size: clamp(2rem, 9vw, 4rem);
+    padding: .35em 1.1em .45em;
+    border: 0;
+    border-radius: 99em;
+    background: var(--gold);
+    color: var(--maroon);
+    box-shadow: 0 .14em 0 var(--maroon);
+    cursor: pointer;
+  }
+  button:active { translate: 0 .1em; box-shadow: 0 .04em 0 var(--maroon); }
+  button:focus-visible { outline: 4px solid var(--blush); outline-offset: 10px; }
+
+  /* The answer */
+  dialog {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 8vmin;
+    overflow: hidden;
+    background: var(--maroon);
+    color: var(--blush);
+  }
+  dialog[open] { display: grid; align-content: center; gap: 1.5rem; }
+  dialog p { position: relative; z-index: 1; font-size: 2rem; text-wrap: balance; }
+  dialog p:first-of-type { color: var(--gold); }
+  dialog i {
+    position: absolute;
+    top: -15%;
+    font-style: normal;
+    font-size: 2.6rem;
+    opacity: .5;
+    display: none;
+  }
+
+  @media (min-aspect-ratio: 1/1) {
+    .date { flex-direction: row; justify-content: space-between; margin-block: auto; }
+    .date span { font-size: min(56svh, 19vw); }
+    .date span:nth-child(2) { align-self: auto; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .date span { animation: rise .8s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+    .date span:nth-child(2) { animation-delay: .25s; }
+    .date span:nth-child(3) { animation-delay: .5s; }
+    .met p { animation: rise .8s 1s backwards; }
+    .asleep span { animation: breathe 5s ease-in-out infinite; }
+    dialog i { display: block; animation: fall linear infinite; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes breathe { 50% { opacity: .55; transform: scale(.98); } }
+  @keyframes fall { to { transform: translateY(130vh) rotate(1turn); } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel met">
+    <h1 class="date" aria-label="December 14, 2026">
+      <span>12<small>MM</small></span>
+      <span>14<small>DD</small></span>
+      <span>26<small>YY</small></span>
+    </h1>
+    <p>The day we first met ↓</p>
+  </section>
+
+  <!-- To add a reason, copy one of the <li> lines and change the words. -->
+  <ul>
+    <li class="panel">I love the way you smile</li>
+    <li class="panel">I love the way you talk and nerd out</li>
+    <li class="panel">I love looking at you, and how you always ask if I like you or love you</li>
+    <li class="panel asleep"><span>I love watching you sleep</span></li>
+    <li class="panel">I love how we both love chicken</li>
+  </ul>
+
+  <section class="panel ask">
+    <h2>So, will you be my boyfriend?</h2>
+    <button type="button" onclick="answer.showModal()">Yes</button>
+  </section>
+</main>
+
+<dialog id="answer" aria-label="You said yes">
+  <p>You said yes!</p>
+  <p>Now come tell me in person. Chicken’s on me.</p>
+</dialog>
+
+<script>
+  const answer = document.getElementById('answer');
+  for (let n = 0; n < 36; n++) {
+    const bit = document.createElement('i');
+    bit.textContent = n % 3 ? '🍗' : '❤️';
+    bit.ariaHidden = 'true';
+    bit.style.left = `${Math.random() * 100}%`;
+    bit.style.animationDuration = `${3 + Math.random() * 3}s`;
+    bit.style.animationDelay = `${Math.random() * 3}s`;
+    answer.append(bit);
+  }
+</script>
+</body>
+</html>
