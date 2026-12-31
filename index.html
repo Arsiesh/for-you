@@ -69,6 +69,51 @@
   li:last-child { background: var(--blush); color: var(--maroon); }
   li.asleep { background: var(--maroon); color: var(--blush); }
 
+  /* The scope puzzle */
+  .scope {
+    display: grid;
+    align-content: center;
+    gap: min(1rem, 2svh);
+    background: #1D0308;
+    font-size: clamp(1rem, min(4.6vw, 4.5svh), 1.6rem);
+  }
+  .scope h2 { font-size: clamp(1.7rem, min(9vw, 9svh), 4.5rem); font-weight: 400; text-wrap: balance; }
+  .view {
+    position: relative;
+    justify-self: center;
+    width: min(84vw, 43svh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--wine);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .view:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
+  .view.done { touch-action: auto; } /* he can swipe on from here */
+  .view svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+  /* The light falls off to the panel's own colour, which also hides the corners. The tip is in the middle. */
+  .view::after {
+    content: "";
+    position: absolute;
+    inset: -2px; /* overlaps the edge, or a hairline shows */
+    pointer-events: none;
+    background:
+      radial-gradient(circle, transparent 5px, var(--maroon) 6px 8px, transparent 9px),
+      radial-gradient(circle, transparent 35%, #1D0308 68%);
+  }
+  .view path { fill: none; stroke: var(--blush); stroke-linecap: round; }
+  .view .wall { stroke: #C9485B; }
+  .view .plexus { stroke: var(--red); stroke-width: 9; stroke-dasharray: 1 8; }
+  .view .vein { stroke: #C9485B; stroke-width: 3; }
+  .view text { font-size: 34px; text-anchor: middle; dominant-baseline: central; }
+  .view .got { opacity: .35; }
+  .where { color: var(--gold); }
+  .finds span { display: block; opacity: .6; line-height: 1.35; }
+  .finds .got { opacity: 1; color: var(--gold); }
+
   /* The question */
   .ask { min-height: 100lvh; background: var(--red); gap: 8vmin; align-items: flex-start; }
   .ask h2, dialog p:first-of-type {
@@ -207,6 +252,8 @@
     .date { flex-direction: row; justify-content: space-between; margin-block: auto; }
     .date span { font-size: min(56svh, 19vw); }
     .date span:nth-child(2) { align-self: auto; }
+    .scope { grid-template-columns: 1fr auto; column-gap: 6vw; }
+    .view { grid-area: 1 / 2 / span 4; width: min(80svh, 44vw); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -285,6 +332,32 @@
     <li class="panel asleep"><span>I love watching you sleep</span></li>
     <li class="panel">I love how we both love chicken</li>
   </ul>
+
+  <section class="panel scope">
+    <h2>Look inside my brain</h2>
+    <p>Press and hold where you want the scope to go. Three things are hiding in here. Stuck? Swipe past, outside the circle.</p>
+    <div class="view" tabindex="0" role="application" aria-label="Endoscope view. Steer with the arrow keys.">
+      <!-- The ventricles from the side, front of the head on the left. -->
+      <svg aria-hidden="true">
+        <path class="tube" data-name="Kocher’s point" stroke-width="44" d="M300 40 L316 190"/>
+        <path class="tube" data-name="Occipital horn" stroke-width="54" d="M775 288 C810 300 850 315 900 330"/>
+        <path class="tube" data-name="Temporal horn" stroke-width="54" d="M775 335 C815 400 800 470 730 540"/>
+        <path class="tube" data-name="Atrium" stroke-width="104" d="M712 268 L738 284"/>
+        <path class="tube" data-name="Frontal horn" stroke-width="86" d="M232 268 Q280 222 335 211"/>
+        <path class="tube" data-name="Body of the lateral ventricle" stroke-width="90" d="M232 268 C300 190 560 160 720 270"/>
+        <path class="tube" data-name="Third ventricle" stroke-width="74" d="M405 340 C400 380 395 410 387 436"/>
+        <path class="tube" data-name="Third ventricle" stroke-width="62" d="M410 345 L525 385"/>
+        <path class="tube" data-name="Foramen of Monro" stroke-width="38" d="M372 215 L405 335"/>
+        <path class="vein" d="M250 285 Q330 262 376 256 M560 190 Q450 225 392 252"/>
+        <path class="plexus" d="M745 520 C800 465 806 400 765 335 C730 290 560 215 400 244 L412 312 L500 356"/>
+        <text x="890" y="327" data-found="Vision: your smile 😊">😊</text>
+        <text x="737" y="531" data-found="Memory: 12/14/26 ❤️">❤️</text>
+        <text x="388" y="436" data-found="Hunger: chicken with you 🍗">🍗</text>
+      </svg>
+    </div>
+    <p class="where" role="status"></p>
+    <p class="finds"><span>Occipital horn: ?</span><span>Temporal horn: ?</span><span>Third ventricle: ?</span></p>
+  </section>
 
   <section class="panel ask">
     <h2>Can I be your boyfriend?</h2>
@@ -375,6 +448,85 @@
   const grown = new ResizeObserver(settle);
   panels.forEach(panel => grown.observe(panel));
   addEventListener('resize', settle);
+
+  // The scope puzzle: the tip follows the finger, mouse or arrow keys, and slides along the walls.
+  const view = document.querySelector('.view');
+  const svg = view.querySelector('svg');
+  const where = document.querySelector('.where');
+  const slots = document.querySelectorAll('.finds span');
+  const tubes = [...svg.querySelectorAll('.tube')].map(tube => {
+    const width = +tube.getAttribute('stroke-width');
+    const wall = tube.cloneNode();
+    wall.setAttribute('class', 'wall');
+    wall.setAttribute('stroke-width', width + 12);
+    svg.prepend(wall);
+    return { name: tube.dataset.name, width, path: new Path2D(tube.getAttribute('d')) };
+  });
+  const finds = [...svg.querySelectorAll('text')].map(el => ({ el, x: +el.getAttribute('x'), y: +el.getAttribute('y') }));
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.lineCap = 'round';
+  const tubeAt = (x, y) => tubes.find(tube => {
+    pen.lineWidth = tube.width - 14; // keeps the tip off the wall
+    return pen.isPointInStroke(tube.path, x, y);
+  });
+  console.assert(finds.every(find => tubeAt(find.x, find.y)), 'something is hidden outside the ventricles');
+
+  let tip = { x: 302, y: 60 }, aim = null, before;
+  const look = () => {
+    svg.setAttribute('viewBox', `${tip.x - 80} ${tip.y - 80} 160 160`);
+    finds.forEach((find, n) => {
+      if (find.el.matches('.got') || Math.hypot(find.x - tip.x, find.y - tip.y) > 24) return;
+      find.el.classList.add('got');
+      slots[n].classList.add('got');
+      slots[n].textContent = find.el.dataset.found;
+    });
+    const done = finds.every(find => find.el.matches('.got'));
+    view.classList.toggle('done', done);
+    const text = done ? 'It’s all you in here. Keep scrolling ↓' : tubeAt(tip.x, tip.y).name;
+    if (where.textContent !== text) where.textContent = text;
+  };
+  const steer = far => {
+    const angle = Math.atan2(aim.y, aim.x);
+    for (const turn of [0, .4, -.4, .8, -.8, 1.2, -1.2]) {
+      const x = tip.x + Math.cos(angle + turn) * far, y = tip.y + Math.sin(angle + turn) * far;
+      if (tubeAt(x, y)) {
+        tip = { x, y };
+        return look();
+      }
+    }
+  };
+  const run = now => {
+    if (!aim) return;
+    steer(Math.min(50, now - before) * .13);
+    before = now;
+    requestAnimationFrame(run);
+  };
+  const go = (x, y) => {
+    const idle = !aim;
+    aim = { x, y };
+    if (!idle) return;
+    before = performance.now();
+    requestAnimationFrame(run);
+  };
+  const stop = () => aim = null;
+  const point = e => {
+    const box = view.getBoundingClientRect();
+    go(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2);
+  };
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); point(e); });
+  view.addEventListener('pointermove', e => { if (aim) point(e); });
+  view.addEventListener('pointerup', stop);
+  view.addEventListener('pointercancel', stop);
+  view.addEventListener('contextmenu', e => e.preventDefault()); // a long press must not open a menu
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  view.addEventListener('keydown', e => {
+    if (!arrows[e.key]) return;
+    e.preventDefault();
+    go(...arrows[e.key]);
+  });
+  view.addEventListener('keyup', stop);
+  view.addEventListener('blur', stop);
+  look();
 
   // "No" jumps away from a mouse, a finger or the Enter key, so Yes is the only answer.
   const no = document.querySelector('.no');
