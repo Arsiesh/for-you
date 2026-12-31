@@ -157,6 +157,40 @@
     display: none;
   }
 
+  /* A pretend card terminal: slides up, "takes" his phone, slides away. Nothing is paid. */
+  .terminal {
+    --pay: 8s 4s both;
+    display: none;
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 5vmin;
+    width: 18rem;
+    max-width: 84vw;
+    margin-inline: auto;
+    padding: 1rem;
+    border-radius: 2rem;
+    background: var(--blush);
+    color: var(--blush);
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 1.15rem;
+  }
+  .terminal::after {
+    content: "";
+    display: block;
+    width: 2.4rem;
+    height: .7rem;
+    margin: 1rem auto 0;
+    border-radius: 1rem;
+    background: var(--gold);
+    box-shadow: -3.4rem 0 var(--red), 3.4rem 0 var(--wine);
+  }
+  .screen { display: grid; padding: 1.2rem; border-radius: 1.2rem; background: #1D0308; }
+  .screen > * { grid-area: 1 / 1; display: grid; gap: .6rem; }
+  .bill small { margin-top: .6rem; opacity: .75; }
+  .paid { place-content: center; justify-items: center; color: var(--gold); font-weight: 600; }
+  .paid b { font-size: 5rem; line-height: 1; }
+  .phone { position: absolute; top: 28%; right: 1rem; font-size: 4.5rem; line-height: 1; }
+
   @media (min-aspect-ratio: 1/1) {
     .date { flex-direction: row; justify-content: space-between; margin-block: auto; }
     .date span { font-size: min(56svh, 19vw); }
@@ -172,9 +206,17 @@
     dialog i { display: block; animation: fall linear infinite; }
     .dots.wrong { animation: shake .4s; }
     .no { transition: translate .15s ease-out; }
+    .terminal { display: block; animation: slide var(--pay); }
+    .bill { animation: bill var(--pay); }
+    .paid { animation: paid var(--pay); }
+    .phone { animation: tap var(--pay); }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
   @keyframes shake { 20%, 60% { transform: translateX(-1rem); } 40%, 80% { transform: translateX(1rem); } }
+  @keyframes slide { 0%, 100% { transform: translateY(120%); } 8%, 92% { transform: none; } }
+  @keyframes bill { 0%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes paid { 0%, 52% { opacity: 0; transform: scale(.3); } 57% { opacity: 1; transform: scale(1.15); } 60%, 100% { opacity: 1; transform: none; } }
+  @keyframes tap { 0%, 22% { opacity: 0; transform: translate(4rem, -2rem) rotate(25deg); } 38%, 50% { opacity: 1; transform: rotate(-12deg); } 60%, 100% { opacity: 0; transform: translate(4rem, -2rem) rotate(25deg); } }
   @keyframes breathe { 50% { opacity: .55; transform: scale(.98); } }
   @keyframes fall { to { transform: translateY(130vh) rotate(1turn); } }
 </style>
@@ -234,6 +276,19 @@
   <p>You said yes!</p>
   <p>I love you so much.<br>Now come tell me in person.</p>
   <p class="order">Yes, I will order your Whopper Jr, medium fries and large Coke Zero with the Apple Pay terminal.</p>
+  <div class="terminal" aria-hidden="true">
+    <div class="screen">
+      <div class="bill">
+        <b>Apple Pay</b>
+        <span>Whopper Jr</span>
+        <span>Medium fries</span>
+        <span>Large Coke Zero</span>
+        <small>Hold phone here</small>
+      </div>
+      <div class="paid"><b>✓</b>Paid with love</div>
+    </div>
+    <span class="phone">📱</span>
+  </div>
 </dialog>
 
 <script>
