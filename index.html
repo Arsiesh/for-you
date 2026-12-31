@@ -94,21 +94,31 @@
   .view:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
   .view.done { touch-action: auto; } /* he can swipe on from here */
   .view svg { display: block; width: 100%; height: 100%; pointer-events: none; }
-  /* The light falls off to the panel's own colour, which also hides the corners. The tip is in the middle. */
+  /* The light falls off to the panel's own colour, which also hides the corners. */
   .view::after {
     content: "";
     position: absolute;
     inset: -2px; /* overlaps the edge, or a hairline shows */
     pointer-events: none;
-    background:
-      radial-gradient(circle, transparent 5px, var(--maroon) 6px 8px, transparent 9px),
-      radial-gradient(circle, transparent 35%, #1D0308 68%);
+    background: radial-gradient(circle, transparent 35%, #1D0308 68%);
   }
-  .view path { fill: none; stroke: var(--blush); stroke-linecap: round; }
-  .view .wall { stroke: #C9485B; }
-  .view .plexus { stroke: var(--red); stroke-width: 9; stroke-dasharray: 1 8; }
-  .view .vein { stroke: #C9485B; stroke-width: 3; }
-  .view text { font-size: 34px; text-anchor: middle; dominant-baseline: central; }
+  .view path { fill: none; stroke-linecap: round; }
+  .view .space { fill: var(--blush); stroke: #C9485B; stroke-width: 7; }
+  .view .skull { stroke: #E9C4B4; stroke-width: 44; }
+  .view .burr { stroke: #C9485B; stroke-width: 32; }
+  .view .sheath { stroke: var(--blush); stroke-width: 24; }
+  .view .bulge { stroke: #EDB9AF; stroke-width: 10; }
+  .view .part { fill: #EDB9AF; stroke: #C9485B; stroke-width: 2; }
+  .view .fornix { stroke: #F3CFA6; stroke-width: 9; opacity: .75; }
+  .view .plexus { stroke: var(--red); stroke-width: 8; stroke-dasharray: 1 7; }
+  .view .glomus { stroke-width: 17; stroke-dasharray: 1 12; }
+  .view .vein { stroke: #6E3A86; stroke-width: 3.5; }
+  .view .foramen { fill: var(--maroon); stroke: #C9485B; stroke-width: 3; }
+  .view .tip { fill: #FFFFFF59; stroke: var(--maroon); stroke-width: 2; }
+  /* The part the scope is not in fades back. */
+  .view [data-room="lateral"] .third, .view [data-room="third"] .lateral { opacity: .22; }
+  .view [data-room="lateral"] .third text, .view [data-room="third"] .lateral text { opacity: 0; }
+  .view text { font-size: 28px; text-anchor: middle; dominant-baseline: central; }
   .view .got { opacity: .35; }
   .where { color: var(--gold); }
   .finds span { display: block; opacity: .6; line-height: 1.35; }
@@ -335,24 +345,38 @@
 
   <section class="panel scope">
     <h2>Look inside my brain</h2>
-    <p>Press and hold where you want the scope to go. Three things are hiding in here. Stuck? Swipe past, outside the circle.</p>
-    <div class="view" tabindex="0" role="application" aria-label="Endoscope view. Steer with the arrow keys.">
-      <!-- The ventricles from the side, front of the head on the left. -->
-      <svg aria-hidden="true">
-        <path class="tube" data-name="Kocher’s point" stroke-width="44" d="M300 40 L316 190"/>
-        <path class="tube" data-name="Occipital horn" stroke-width="54" d="M775 288 C810 300 850 315 900 330"/>
-        <path class="tube" data-name="Temporal horn" stroke-width="54" d="M775 335 C815 400 800 470 730 540"/>
-        <path class="tube" data-name="Atrium" stroke-width="104" d="M712 268 L738 284"/>
-        <path class="tube" data-name="Frontal horn" stroke-width="86" d="M232 268 Q280 222 335 211"/>
-        <path class="tube" data-name="Body of the lateral ventricle" stroke-width="90" d="M232 268 C300 190 560 160 720 270"/>
-        <path class="tube" data-name="Third ventricle" stroke-width="74" d="M405 340 C400 380 395 410 387 436"/>
-        <path class="tube" data-name="Third ventricle" stroke-width="62" d="M410 345 L525 385"/>
-        <path class="tube" data-name="Foramen of Monro" stroke-width="38" d="M372 215 L405 335"/>
-        <path class="vein" d="M250 285 Q330 262 376 256 M560 190 Q450 225 392 252"/>
-        <path class="plexus" d="M745 520 C800 465 806 400 765 335 C730 290 560 215 400 244 L412 312 L500 356"/>
-        <text x="890" y="327" data-found="Vision: your smile 😊">😊</text>
-        <text x="737" y="531" data-found="Memory: 12/14/26 ❤️">❤️</text>
-        <text x="388" y="436" data-found="Hunger: chicken with you 🍗">🍗</text>
+    <p>Press and hold to steer the flexible scope. Side view, front on the right. Find three things. Stuck? Swipe past, outside the circle.</p>
+    <div class="view" tabindex="0" role="application" aria-label="Side view of the brain’s ventricles. Steer the scope with the arrow keys.">
+      <!-- Seen from the right, front on the right. 6.64 units = 1 mm.
+           Lateral ventricle: traced from Retzius’s cast (Gray’s Anatomy, fig. 736).
+           Third ventricle: set to cadaver averages (Theologou et al., Brain Sciences 2023).
+           Route: Torres-Corzo et al., Gac Méd Méx 2005. -->
+      <svg aria-hidden="true" data-room="lateral">
+        <path class="skull" d="M430 78 Q590 38 740 130"/>
+        <g class="third">
+          <path class="vein" d="M508 470C480 452 440 446 400 451C380 457 365 467 350 474"/>
+          <path class="space" fill-rule="evenodd" d="M513 478C508 474 498 468 490 464C482 460 474 458 465 457C456 456 444 455 435 455C426 455 416 456 408 459C400 462 393 466 385 470C377 474 370 478 362 481C354 484 342 484 338 487C334 490 333 495 337 497C341 499 352 499 360 500C368 501 380 500 382 502C384 504 373 509 374 512C375 515 384 516 386 519C388 522 391 524 389 528C387 532 381 531 372 543C363 555 338 589 334 600C330 611 337 614 346 607C355 600 376 566 386 558C396 550 398 556 405 556C412 556 421 558 428 561C435 564 442 570 447 573C452 576 453 582 456 582C459 582 462 576 464 576C466 576 468 581 471 584C474 587 477 591 480 594C483 597 488 599 491 602C494 605 498 614 501 614C504 614 507 607 508 603C509 599 506 592 506 588C506 584 508 582 511 580C514 578 522 579 524 574C526 569 525 559 524 552C523 545 522 537 519 532C516 527 511 524 508 520C505 516 503 512 503 509C503 506 506 502 509 499C512 496 518 494 519 491C520 488 518 482 513 478ZM428 499a13 10 0 1 0 26 0a13 10 0 1 0 -26 0Z"/>
+          <circle class="part" cx="515" cy="507" r="8"/>
+          <circle class="part" cx="391" cy="523" r="6"/>
+          <ellipse class="part" cx="464" cy="590" rx="15" ry="13"/>
+          <ellipse class="part" cx="513" cy="593" rx="6" ry="10"/>
+          <path class="plexus" d="M505 484C485 473 462 466 435 464C410 466 388 478 366 488"/>
+          <text x="484" y="579" data-found="Hunger: chicken with you 🍗">🍗</text>
+        </g>
+        <g class="lateral">
+          <path class="burr" d="M584 60L545 430"/>
+          <path class="space" d="M72 490C72 486 76 485 79 484C82 483 84 481 89 482C94 483 102 485 110 488C118 491 127 496 135 500C143 504 152 508 160 510C168 512 173 514 180 514C187 514 193 513 200 511C207 509 214 505 220 500C226 495 230 488 233 481C236 474 238 465 240 458C242 451 242 445 245 438C248 431 251 424 260 416C269 408 286 400 300 393C314 386 328 379 345 374C362 369 382 364 400 361C418 358 433 357 450 357C467 357 483 357 500 360C517 363 535 368 550 373C565 378 579 385 592 393C605 401 616 409 626 419C636 429 645 444 649 452C653 460 653 463 651 470C649 477 645 486 638 492C631 498 620 504 610 508C600 512 587 515 577 515C567 515 558 513 550 510C542 507 536 502 530 497C524 492 517 487 513 481C509 475 508 469 504 462C500 455 498 445 492 438C486 431 479 425 470 420C461 415 451 411 440 409C429 407 416 405 405 406C394 407 381 410 371 415C361 420 353 428 346 436C339 444 334 454 331 465C328 476 326 489 326 500C326 511 328 522 331 532C334 542 339 552 345 560C351 568 358 574 367 578C376 582 390 583 400 583C410 583 421 582 430 580C439 578 447 575 455 574C463 573 469 571 476 572C483 573 490 577 496 582C502 587 508 596 510 603C512 610 513 619 511 625C509 631 505 637 500 640C495 643 488 645 480 645C472 645 465 644 455 642C445 640 432 635 420 631C408 627 392 622 380 618C368 614 357 612 345 609C333 606 321 602 310 598C299 594 291 589 280 583C269 577 257 569 245 564C233 559 222 558 210 554C198 550 184 546 175 542C166 538 162 535 155 532C148 529 139 525 130 522C121 519 108 518 100 515C92 512 87 511 82 507C77 503 72 494 72 490Z"/>
+          <path class="sheath" d="M584 60L545 430"/>
+          <path class="bulge" d="M497 627C470 631 430 619 385 604M218 536C196 536 172 530 150 520"/>
+          <path class="vein" d="M340 414C380 390 430 381 465 393C490 406 500 440 509 474M615 452C580 462 550 468 524 475"/>
+          <path class="plexus" d="M455 587C430 593 405 596 375 591C330 575 312 530 314 498C318 455 345 425 375 411C400 402 420 401 442 404C475 413 492 432 500 452L508 476"/>
+          <path class="plexus glomus" d="M322 552C302 530 302 500 309 480"/>
+          <text x="105" y="501" data-found="Vision: your smile 😊">😊</text>
+          <text x="470" y="606" data-found="Memory: 12/14/26 ❤️">❤️</text>
+        </g>
+        <path class="fornix" d="M398 574C352 556 330 500 346 455C365 418 410 410 445 418C480 428 502 446 518 462C534 474 528 492 511 498C498 508 480 550 464 578"/>
+        <circle class="foramen" cx="512" cy="480" r="14"/>
+        <circle class="tip" r="8.6"/>
       </svg>
     </div>
     <p class="where" role="status"></p>
@@ -454,43 +478,71 @@
   const svg = view.querySelector('svg');
   const where = document.querySelector('.where');
   const slots = document.querySelectorAll('.finds span');
-  const tubes = [...svg.querySelectorAll('.tube')].map(tube => {
-    const width = +tube.getAttribute('stroke-width');
-    const wall = tube.cloneNode();
-    wall.setAttribute('class', 'wall');
-    wall.setAttribute('stroke-width', width + 12);
-    svg.prepend(wall);
-    return { name: tube.dataset.name, width, path: new Path2D(tube.getAttribute('d')) };
-  });
-  const finds = [...svg.querySelectorAll('text')].map(el => ({ el, x: +el.getAttribute('x'), y: +el.getAttribute('y') }));
+  const shape = name => new Path2D(svg.querySelector(name).getAttribute('d'));
+  const spaces = { lateral: shape('.lateral .space'), third: shape('.third .space') };
+  const sheath = shape('.sheath');
   const pen = document.createElement('canvas').getContext('2d');
   pen.lineCap = 'round';
-  const tubeAt = (x, y) => tubes.find(tube => {
-    pen.lineWidth = tube.width - 14; // keeps the tip off the wall
-    return pen.isPointInStroke(tube.path, x, y);
+  const inside = (room, { x, y }) => {
+    pen.lineWidth = 16; // keeps the tip off the wall
+    return pen.isPointInPath(spaces[room], x, y, 'evenodd') && !pen.isPointInStroke(spaces[room], x, y)
+      || room === 'lateral' && pen.isPointInStroke(sheath, x, y);
+  };
+  const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const foramen = { x: 512, y: 480 };
+  const finds = ['😊', '❤️', '🍗'].map(face => {
+    const el = [...svg.querySelectorAll('text')].find(text => text.textContent === face);
+    return { el, room: el.parentNode.classList[0], x: +el.getAttribute('x'), y: +el.getAttribute('y') };
   });
-  console.assert(finds.every(find => tubeAt(find.x, find.y)), 'something is hidden outside the ventricles');
+  console.assert(finds.every(find => inside(find.room, find)), 'something is hidden outside the ventricles');
+  const places = {
+    lateral: [
+      ['Kocher’s point', 584, 84], ['Right frontal lobe', 572, 190], ['Right frontal lobe', 560, 300],
+      ['Frontal horn', 555, 405], ['Frontal horn', 600, 450], ['Foramen of Monro', 512, 480],
+      ['Body of the lateral ventricle', 470, 388], ['Body of the lateral ventricle', 400, 383], ['Body of the lateral ventricle', 330, 415],
+      ['Atrium', 285, 510], ['Occipital horn', 180, 528], ['Occipital horn', 105, 501],
+      ['Temporal horn', 350, 592], ['Temporal horn', 420, 606], ['Temporal horn', 490, 612],
+    ],
+    third: [
+      ['Foramen of Monro', 512, 480], ['Anterior commissure', 498, 512], ['Optic recess', 517, 560],
+      ['Infundibular recess', 500, 598], ['Tuber cinereum', 484, 582], ['Mammillary bodies', 464, 566],
+      ['Interthalamic adhesion', 441, 499], ['Cerebral aqueduct', 385, 548], ['Suprapineal recess', 365, 491],
+    ],
+  };
 
-  let tip = { x: 302, y: 60 }, aim = null, before;
+  let room = 'lateral', tip = { x: 584, y: 84 }, aim = null, before;
   const look = () => {
+    svg.dataset.room = room;
     svg.setAttribute('viewBox', `${tip.x - 80} ${tip.y - 80} 160 160`);
+    const scope = svg.querySelector('.tip');
+    scope.setAttribute('cx', tip.x);
+    scope.setAttribute('cy', tip.y);
     finds.forEach((find, n) => {
-      if (find.el.matches('.got') || Math.hypot(find.x - tip.x, find.y - tip.y) > 24) return;
+      if (find.el.matches('.got') || find.room !== room || apart(find, tip) > 24) return;
       find.el.classList.add('got');
       slots[n].classList.add('got');
       slots[n].textContent = find.el.dataset.found;
     });
     const done = finds.every(find => find.el.matches('.got'));
     view.classList.toggle('done', done);
-    const text = done ? 'It’s all you in here. Keep scrolling ↓' : tubeAt(tip.x, tip.y).name;
+    const [place] = places[room].reduce((a, b) => apart({ x: a[1], y: a[2] }, tip) <= apart({ x: b[1], y: b[2] }, tip) ? a : b);
+    const text = done ? 'It’s all you in here. Scroll ↓' : place;
     if (where.textContent !== text) where.textContent = text;
+  };
+  // The two spaces overlap from the side, so the scope can only change space at the foramen of Monro.
+  const roomAt = to => {
+    if (apart(to, foramen) < 17 || inside(room, to)) return room;
+    const other = room === 'lateral' ? 'third' : 'lateral';
+    if (apart(tip, foramen) < 17 && inside(other, to)) return other;
   };
   const steer = far => {
     const angle = Math.atan2(aim.y, aim.x);
     for (const turn of [0, .4, -.4, .8, -.8, 1.2, -1.2]) {
-      const x = tip.x + Math.cos(angle + turn) * far, y = tip.y + Math.sin(angle + turn) * far;
-      if (tubeAt(x, y)) {
-        tip = { x, y };
+      const to = { x: tip.x + Math.cos(angle + turn) * far, y: tip.y + Math.sin(angle + turn) * far };
+      const next = roomAt(to);
+      if (next) {
+        room = next;
+        tip = to;
         return look();
       }
     }
