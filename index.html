@@ -8,7 +8,8 @@
 <title>For you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap"
+  media="print" onload="this.media='all'; document.fonts.load('1em Caprasimo')">
 <style>
   :root {
     --maroon: #4A0614;
@@ -39,9 +40,11 @@
     justify-content: center;
   }
 
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
   /* The date */
   .met { background: var(--maroon); justify-content: space-between; }
-  .date { display: flex; flex-direction: column; font-weight: 400; }
+  .date { display: flex; flex-direction: column; font-weight: 400; outline: 0; }
   .date span {
     display: flex;
     align-items: baseline;
@@ -51,22 +54,23 @@
     letter-spacing: -.03em;
   }
   .date span:nth-child(2) { align-self: flex-end; color: var(--red); }
-  .date small { font-size: 1.1rem; letter-spacing: .08em; color: var(--blush); }
-  .met p { font-size: 1.5rem; }
+  .date small { font-size: max(1.1rem, .1em); letter-spacing: .08em; color: var(--blush); }
+  .met p { font-size: clamp(1.25rem, 6.4vw, 2.5rem); }
 
   /* The reasons */
   ul { list-style: none; padding: 0; }
   li {
-    font-size: clamp(2rem, min(12vw, 13svh), 7rem);
+    font-size: clamp(2rem, min(12vw, 11.5svh), 7rem);
     text-wrap: balance;
     background: var(--red);
   }
   li:nth-child(3n + 2) { background: var(--blush); color: var(--maroon); }
   li:nth-child(3n) { background: var(--wine); }
+  li:last-child { background: var(--blush); color: var(--maroon); }
   li.asleep { background: var(--maroon); color: var(--blush); }
 
   /* The question */
-  .ask { background: var(--red); gap: 8vmin; align-items: flex-start; }
+  .ask { min-height: 100lvh; background: var(--red); gap: 8vmin; align-items: flex-start; }
   .ask h2, dialog p:first-of-type {
     font-size: clamp(2.8rem, min(15vw, 17svh), 9rem);
     font-weight: 400;
@@ -74,7 +78,7 @@
   }
   button {
     font: inherit;
-    font-size: clamp(2rem, 9vw, 4rem);
+    font-size: clamp(2rem, min(9vw, 11svh), 4rem);
     padding: .35em 1.1em .45em;
     border: 0;
     border-radius: 99em;
@@ -140,16 +144,24 @@
     border: 0;
     outline: 0;
     padding: 8vmin;
-    overflow: hidden;
+    overflow: hidden auto;
     background: var(--maroon);
     color: var(--blush);
   }
-  dialog[open] { display: grid; align-content: center; gap: 1.5rem; }
-  dialog p { position: relative; z-index: 1; font-size: 2rem; text-wrap: balance; }
+  dialog[open] { display: grid; align-content: safe center; gap: min(1.5rem, 3svh); }
+  html:has(dialog[open]) { overflow: hidden; }
+  dialog p {
+    position: relative;
+    z-index: 1;
+    text-wrap: balance;
+    text-shadow: 0 0 .15em var(--maroon), 0 0 .4em var(--maroon);
+  }
+  .love { font-size: clamp(1.5rem, min(8.5vw, 8svh), 4.5rem); }
+  .love small { display: block; margin-top: .3em; font-size: .7em; }
   dialog p:first-of-type { color: var(--gold); }
-  dialog .order { font-size: 1.4rem; }
+  .order { font-size: clamp(1.1rem, min(5.5vw, 5svh), 2rem); }
   dialog i {
-    position: absolute;
+    position: fixed;
     top: -15%;
     font-style: normal;
     font-size: 2.6rem;
@@ -157,11 +169,11 @@
     display: none;
   }
 
-  /* A pretend card terminal: slides up, "takes" his phone, slides away. Nothing is paid. */
+  /* A pretend card terminal: slides up, "takes" his phone, stays on "paid". Nothing is paid. */
   .terminal {
-    --pay: 8s 4s both;
+    --pay: 8s 6s both;
     display: none;
-    position: absolute;
+    position: fixed;
     z-index: 2;
     inset: auto 0 5vmin;
     width: 18rem;
@@ -191,7 +203,7 @@
   .paid b { font-size: 5rem; line-height: 1; }
   .phone { position: absolute; top: 28%; right: 1rem; font-size: 4.5rem; line-height: 1; }
 
-  @media (min-aspect-ratio: 1/1) {
+  @media (min-aspect-ratio: 1/1) and (min-width: 36rem) {
     .date { flex-direction: row; justify-content: space-between; margin-block: auto; }
     .date span { font-size: min(56svh, 19vw); }
     .date span:nth-child(2) { align-self: auto; }
@@ -203,17 +215,26 @@
     .date span:nth-child(3) { animation-delay: .5s; }
     .met p { animation: rise .8s 1s backwards; }
     .asleep span { animation: breathe 5s ease-in-out infinite; }
-    dialog i { display: block; animation: fall linear infinite; }
+    dialog i { display: block; animation: fall linear both; }
     .dots.wrong { animation: shake .4s; }
     .no { transition: translate .15s ease-out; }
-    .terminal { display: block; animation: slide var(--pay); }
+    .terminal { animation: slide var(--pay); }
     .bill { animation: bill var(--pay); }
     .paid { animation: paid var(--pay); }
     .phone { animation: tap var(--pay); }
   }
+  /* The terminal only shows where it fits next to the words: below them, or beside them. */
+  @media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 1/1) and (min-height: 35rem) {
+    dialog[open] { padding-bottom: calc(15rem + 8vmin); }
+    .terminal { display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 1/1) and (min-width: 36rem) and (min-height: 18rem) {
+    dialog[open] { padding-right: calc(18rem + 10vmin); }
+    .terminal { display: block; inset: 0 5vmin 0 auto; height: fit-content; margin-block: auto; }
+  }
   @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
   @keyframes shake { 20%, 60% { transform: translateX(-1rem); } 40%, 80% { transform: translateX(1rem); } }
-  @keyframes slide { 0%, 100% { transform: translateY(120%); } 8%, 92% { transform: none; } }
+  @keyframes slide { 0% { transform: translateY(100vh); } 8%, 100% { transform: none; } }
   @keyframes bill { 0%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
   @keyframes paid { 0%, 52% { opacity: 0; transform: scale(.3); } 57% { opacity: 1; transform: scale(1.15); } 60%, 100% { opacity: 1; transform: none; } }
   @keyframes tap { 0%, 22% { opacity: 0; transform: translate(4rem, -2rem) rotate(25deg); } 38%, 50% { opacity: 1; transform: rotate(-12deg); } 60%, 100% { opacity: 0; transform: translate(4rem, -2rem) rotate(25deg); } }
@@ -224,7 +245,8 @@
 <body>
 <section class="lock">
   <h1>When did we first meet?</h1>
-  <p role="status">MM / DD / YY</p>
+  <p class="hint">MM / DD / YY</p>
+  <p class="sr" role="status"></p>
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="keys">
     <button type="button" value="1">1</button>
@@ -243,7 +265,7 @@
 
 <main hidden>
   <section class="panel met">
-    <h1 class="date" aria-label="December 14, 2026">
+    <h1 class="date" tabindex="-1" aria-label="December 14, 2026">
       <span>12<small>MM</small></span>
       <span>14<small>DD</small></span>
       <span>26<small>YY</small></span>
@@ -256,7 +278,7 @@
     <li class="panel">I love the way you smile</li>
     <li class="panel">I love making you smile so much</li>
     <li class="panel">I love the way you talk and nerd out</li>
-    <li class="panel">You make me happy, and you make me laugh when you’re being your autistic self</li>
+    <li class="panel">You make me happy, and you make me laugh when you’re being your autistic&nbsp;self</li>
     <li class="panel">I love looking at you, and how you always ask if I like you or love you</li>
     <li class="panel">I notice every detail in your face and your voice. I know when you’re sad, overthinking or happy</li>
     <li class="panel">My love, I’ll be your shoulder to cry on. I know you’re independent, but I’m here for you too, my love</li>
@@ -275,8 +297,8 @@
 
 <dialog id="answer" aria-label="You said yes">
   <p>You said yes!</p>
-  <p>I love you so much.<br>Now come tell me in person.</p>
-  <p class="order">Yes, I will order your Whopper Jr, medium fries and large Coke Zero with the Apple Pay terminal.</p>
+  <p class="love">I love you so much. <small>Now come tell me in person.</small></p>
+  <p class="order">Yes, I will order your Whopper&nbsp;Jr, medium fries and large Coke&nbsp;Zero with the Apple Pay terminal.</p>
   <div class="terminal" aria-hidden="true">
     <div class="screen">
       <div class="bill">
@@ -297,20 +319,33 @@
   const CODE = '121426';
   const lock = document.querySelector('.lock');
   const dots = lock.querySelector('.dots');
-  let typed = '';
+  const say = lock.querySelector('[role=status]');
+  let typed = '', reset;
   const showDots = () => [...dots.children].forEach((dot, n) => dot.classList.toggle('on', n < typed.length));
+  const clear = () => {
+    clearTimeout(reset);
+    typed = '';
+    showDots();
+    dots.classList.remove('wrong');
+  };
   const press = key => {
-    if (typed.length === CODE.length) return;
+    if (typed === CODE) return;
+    if (typed.length === CODE.length) clear(); // a new try while the dots still shake
     typed = key ? typed + key : typed.slice(0, -1);
     showDots();
+    say.textContent = `${typed.length} of ${CODE.length} digits`;
     if (typed.length < CODE.length) return;
     if (typed === CODE) {
-      setTimeout(() => { lock.remove(); document.querySelector('main').hidden = false; }, 300);
+      setTimeout(() => {
+        lock.remove();
+        document.querySelector('main').hidden = false;
+        document.querySelector('.date').focus();
+      }, 300);
       return;
     }
     dots.classList.add('wrong');
-    lock.querySelector('[role=status]').textContent = 'Not that day! Try again: MM / DD / YY';
-    setTimeout(() => { typed = ''; showDots(); dots.classList.remove('wrong'); }, 500);
+    say.textContent = lock.querySelector('.hint').textContent = 'Not that day! Try again: MM / DD / YY';
+    reset = setTimeout(clear, 500);
   };
   lock.querySelector('.keys').addEventListener('click', e => {
     const key = e.target.closest('button');
@@ -327,21 +362,39 @@
     bit.textContent = n % 3 ? '🍗' : '❤️';
     bit.ariaHidden = 'true';
     bit.style.left = `${Math.random() * 100}%`;
-    bit.style.animationDuration = `${3 + Math.random() * 3}s`;
-    bit.style.animationDelay = `${Math.random() * 3}s`;
+    bit.style.animationDuration = `${2.5 + Math.random() * 1.5}s`;
+    bit.style.animationDelay = `${Math.random()}s`;
     answer.append(bit);
   }
+
+  // A screen taller than the window scrolls to its end before the next one covers it.
+  const panels = document.querySelectorAll('.panel');
+  const settle = () => panels.forEach(panel => {
+    panel.style.top = `${Math.min(0, document.documentElement.clientHeight - panel.offsetHeight)}px`;
+  });
+  const grown = new ResizeObserver(settle);
+  panels.forEach(panel => grown.observe(panel));
+  addEventListener('resize', settle);
 
   // "No" jumps away from a mouse, a finger or the Enter key, so Yes is the only answer.
   const no = document.querySelector('.no');
   const dodge = () => {
-    const room = no.offsetParent;
-    const x = Math.random() * (room.clientWidth - no.offsetWidth);
-    const y = Math.random() * (room.clientHeight - no.offsetHeight);
+    const room = no.offsetParent, w = no.offsetWidth, h = no.offsetHeight;
+    const keepClear = [room.querySelector('h2'), no.previousElementSibling];
+    const { top } = room.getBoundingClientRect();
+    const high = Math.max(0, -top), low = Math.min(room.clientHeight, document.documentElement.clientHeight - top) - h;
+    let x, y, tries = 50;
+    do {
+      x = Math.random() * (room.clientWidth - w);
+      y = high + Math.random() * Math.max(0, low - high);
+    } while (tries-- && keepClear.some(e =>
+      x < e.offsetLeft + e.offsetWidth && x + w > e.offsetLeft &&
+      y < e.offsetTop + e.offsetHeight && y + h > e.offsetTop));
     no.style.translate = `${x - no.offsetLeft}px ${y - no.offsetTop}px`;
   };
   no.addEventListener('pointerenter', dodge);
   no.addEventListener('click', dodge);
+  addEventListener('resize', () => no.style.translate = '');
 </script>
 </body>
 </html>
