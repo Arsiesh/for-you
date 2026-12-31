@@ -147,6 +147,7 @@
   dialog[open] { display: grid; align-content: center; gap: 1.5rem; }
   dialog p { position: relative; z-index: 1; font-size: 2rem; text-wrap: balance; }
   dialog p:first-of-type { color: var(--gold); }
+  dialog .order { font-size: 1.4rem; }
   dialog i {
     position: absolute;
     top: -15%;
@@ -232,6 +233,7 @@
 <dialog id="answer" aria-label="You said yes">
   <p>You said yes!</p>
   <p>I love you so much.<br>Now come tell me in person.</p>
+  <p class="order">Yes, I will order your Whopper Jr, medium fries and large Coke Zero with the Apple Pay terminal.</p>
 </dialog>
 
 <script>
