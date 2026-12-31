@@ -82,7 +82,11 @@
     color: var(--maroon);
     box-shadow: 0 .14em 0 var(--maroon);
     cursor: pointer;
+    touch-action: manipulation;
   }
+  .choice { display: flex; gap: 1.5rem; }
+  .choice button:first-child { position: relative; z-index: 1; }
+  .no { background: var(--wine); color: var(--blush); }
   button:active { translate: 0 .1em; box-shadow: 0 .04em 0 var(--maroon); }
   button:focus-visible { outline: 4px solid var(--blush); outline-offset: 10px; }
 
@@ -123,6 +127,7 @@
     .met p { animation: rise .8s 1s backwards; }
     .asleep span { animation: breathe 5s ease-in-out infinite; }
     dialog i { display: block; animation: fall linear infinite; }
+    .no { transition: translate .15s ease-out; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
   @keyframes breathe { 50% { opacity: .55; transform: scale(.98); } }
@@ -150,8 +155,11 @@
   </ul>
 
   <section class="panel ask">
-    <h2>So, will you be my boyfriend?</h2>
-    <button type="button" onclick="answer.showModal()">Yes</button>
+    <h2>Can I be your boyfriend?</h2>
+    <div class="choice">
+      <button type="button" onclick="answer.showModal()">Yes</button>
+      <button type="button" class="no">No</button>
+    </div>
   </section>
 </main>
 
@@ -171,6 +179,17 @@
     bit.style.animationDelay = `${Math.random() * 3}s`;
     answer.append(bit);
   }
+
+  // "No" jumps away from a mouse, a finger or the Enter key, so Yes is the only answer.
+  const no = document.querySelector('.no');
+  const dodge = () => {
+    const room = no.offsetParent;
+    const x = Math.random() * (room.clientWidth - no.offsetWidth);
+    const y = Math.random() * (room.clientHeight - no.offsetHeight);
+    no.style.translate = `${x - no.offsetLeft}px ${y - no.offsetTop}px`;
+  };
+  no.addEventListener('pointerenter', dodge);
+  no.addEventListener('click', dodge);
 </script>
 </body>
 </html>
