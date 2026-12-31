@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#4A0614">
-<title>12 · 14 · 26</title>
+<title>For you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap">
@@ -90,6 +90,47 @@
   button:active { translate: 0 .1em; box-shadow: 0 .04em 0 var(--maroon); }
   button:focus-visible { outline: 4px solid var(--blush); outline-offset: 10px; }
 
+  /* The passcode. After the button styles, so the round keys win. */
+  .lock {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 1rem;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: min(3svh, 1.5rem);
+    text-align: center;
+    font-family: -apple-system, system-ui, sans-serif;
+    background: radial-gradient(circle at 25% 0, var(--red), var(--wine) 45%, var(--maroon));
+  }
+  .lock h1 { font-size: 1.5rem; font-weight: 500; }
+  .dots { display: flex; gap: 1rem; }
+  .dots i { width: .85rem; height: .85rem; border: 1.5px solid; border-radius: 50%; }
+  .dots i:nth-child(2), .dots i:nth-child(4) { margin-right: 1rem; }
+  .dots .on { background: currentColor; }
+  .keys {
+    --key: min(5rem, 13svh);
+    display: grid;
+    grid-template-columns: repeat(3, var(--key));
+    gap: min(2svh, 1rem) 1.6rem;
+  }
+  .keys button {
+    height: var(--key);
+    padding: 0;
+    display: grid;
+    place-content: center;
+    font-size: calc(var(--key) * .42);
+    line-height: 1;
+    color: var(--blush);
+    background: #ffffff24;
+    box-shadow: none;
+  }
+  .keys button:active { translate: none; background: #ffffff80; }
+  .keys button:focus-visible { outline-offset: 3px; }
+  .keys small { font-size: .6rem; font-weight: 600; letter-spacing: .15em; }
+  .keys .zero { grid-column: 2; }
+  .keys .delete { font-size: 1rem; background: none; }
+
   /* The answer */
   dialog {
     width: 100%;
@@ -127,15 +168,36 @@
     .met p { animation: rise .8s 1s backwards; }
     .asleep span { animation: breathe 5s ease-in-out infinite; }
     dialog i { display: block; animation: fall linear infinite; }
+    .dots.wrong { animation: shake .4s; }
     .no { transition: translate .15s ease-out; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes shake { 20%, 60% { transform: translateX(-1rem); } 40%, 80% { transform: translateX(1rem); } }
   @keyframes breathe { 50% { opacity: .55; transform: scale(.98); } }
   @keyframes fall { to { transform: translateY(130vh) rotate(1turn); } }
 </style>
 </head>
 <body>
-<main>
+<section class="lock">
+  <h1>When did we first meet?</h1>
+  <p role="status">MM / DD / YY</p>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="keys">
+    <button type="button" value="1">1</button>
+    <button type="button" value="2">2<small aria-hidden="true">ABC</small></button>
+    <button type="button" value="3">3<small aria-hidden="true">DEF</small></button>
+    <button type="button" value="4">4<small aria-hidden="true">GHI</small></button>
+    <button type="button" value="5">5<small aria-hidden="true">JKL</small></button>
+    <button type="button" value="6">6<small aria-hidden="true">MNO</small></button>
+    <button type="button" value="7">7<small aria-hidden="true">PQRS</small></button>
+    <button type="button" value="8">8<small aria-hidden="true">TUV</small></button>
+    <button type="button" value="9">9<small aria-hidden="true">WXYZ</small></button>
+    <button type="button" value="0" class="zero">0</button>
+    <button type="button" value="" class="delete">Delete</button>
+  </div>
+</section>
+
+<main hidden>
   <section class="panel met">
     <h1 class="date" aria-label="December 14, 2026">
       <span>12<small>MM</small></span>
@@ -169,6 +231,34 @@
 </dialog>
 
 <script>
+  // shortcut: anyone can read the code here, so this is a cute lock, not a secure one.
+  const CODE = '121426';
+  const lock = document.querySelector('.lock');
+  const dots = lock.querySelector('.dots');
+  let typed = '';
+  const showDots = () => [...dots.children].forEach((dot, n) => dot.classList.toggle('on', n < typed.length));
+  const press = key => {
+    if (typed.length === CODE.length) return;
+    typed = key ? typed + key : typed.slice(0, -1);
+    showDots();
+    if (typed.length < CODE.length) return;
+    if (typed === CODE) {
+      setTimeout(() => { lock.remove(); document.querySelector('main').hidden = false; }, 300);
+      return;
+    }
+    dots.classList.add('wrong');
+    lock.querySelector('[role=status]').textContent = 'Not that day! Try again: MM / DD / YY';
+    setTimeout(() => { typed = ''; showDots(); dots.classList.remove('wrong'); }, 500);
+  };
+  lock.querySelector('.keys').addEventListener('click', e => {
+    const key = e.target.closest('button');
+    if (key) press(key.value);
+  });
+  addEventListener('keydown', e => {
+    if (/^\d$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('');
+  });
+
   const answer = document.getElementById('answer');
   for (let n = 0; n < 36; n++) {
     const bit = document.createElement('i');
