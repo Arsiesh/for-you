@@ -231,7 +231,7 @@
     display: none;
   }
 
-  /* A pretend card terminal: slides up, "takes" his phone, stays on the date stamp. Nothing is paid. */
+  /* A pretend card terminal: slides up, "takes" his phone, stays on "paid". Nothing is paid. */
   .terminal {
     --pay: 8s 6s both;
     position: relative;
@@ -260,9 +260,8 @@
   .screen > * { grid-area: 1 / 1; display: grid; gap: .6rem; }
   .bill { opacity: 0; }
   .bill small { margin-top: .6rem; opacity: .75; }
-  .paid { place-content: center; justify-items: center; gap: 1.4rem; color: var(--gold); font-weight: 600; }
-  .since { font: 1.2rem/1.2 Caprasimo, "Cooper Black", Georgia, serif; color: var(--blush); text-align: center; }
-  .since b { display: block; font-size: 2rem; font-weight: 400; color: var(--gold); white-space: nowrap; }
+  .paid { place-content: center; justify-items: center; color: var(--gold); font-weight: 600; }
+  .paid b { font-size: 5rem; line-height: 1; }
   .phone { opacity: 0; position: absolute; top: 28%; right: 1rem; font-size: 4.5rem; line-height: 1; }
 
   @media (min-aspect-ratio: 1/1) and (min-width: 36rem) {
@@ -406,7 +405,7 @@
   <section class="panel ask">
     <h2 aria-label="Can I be your boyfriend?"><span>Can</span> <span>I</span> <span>be</span> <span>your</span> <span>boyfriend?</span></h2>
     <div class="choice">
-      <button type="button" class="yes">Yes</button>
+      <button type="button" class="yes" onclick="answer.showModal()">Yes</button>
       <button type="button" class="no">No</button>
     </div>
   </section>
@@ -425,7 +424,7 @@
         <span>Large Coke Zero</span>
         <small>Hold phone here</small>
       </div>
-      <div class="paid"><span>✓ Paid with love</span><div class="since">Boyfriends since <b></b></div></div>
+      <div class="paid"><b>✓</b>Paid with love</div>
     </div>
     <span class="phone" aria-hidden="true">📱</span>
   </div>
@@ -609,12 +608,6 @@
   }, { rootMargin: '0px 0px -50%' }).observe(ask);
 
   const yes = document.querySelector('.yes');
-  yes.addEventListener('click', () => {
-    answer.querySelector('.since b').textContent = new Date()
-      .toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' }).replaceAll('/', ' / ');
-    answer.showModal();
-  });
-
   // "No" jumps away from a mouse, a finger or the Enter key, so Yes is the only answer.
   const no = document.querySelector('.no');
   let tried = 0;
