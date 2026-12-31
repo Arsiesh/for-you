@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#4A0614">
 <title>For you</title>
+<meta property="og:title" content="For you ❤️">
+<meta property="og:image" content="https://arsiesh.github.io/for-you/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A red heart and the words: For you">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap"
@@ -64,6 +69,7 @@
     text-wrap: balance;
     background: var(--red);
   }
+  li.long { font-size: clamp(1.8rem, min(9.4vw, 10svh), 6rem); }
   li:nth-child(3n + 2) { background: var(--blush); color: var(--maroon); }
   li:nth-child(3n) { background: var(--wine); }
   li:last-child { background: var(--blush); color: var(--maroon); }
@@ -143,8 +149,9 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .choice { display: flex; gap: 1.5rem; }
-  .choice button:first-child { position: relative; z-index: 1; }
+  .choice { display: flex; align-items: flex-start; gap: 1.5rem; }
+  /* Grows with every try at "No", but always leaves "No" somewhere to go. */
+  .yes { position: relative; z-index: 1; font-size: min(clamp(2rem, min(9vw, 11svh), 4rem) * var(--big, 1), 14vw, 17svh); }
   .no { background: var(--wine); color: var(--blush); }
   button:active { translate: 0 .1em; box-shadow: 0 .04em 0 var(--maroon); }
   button:focus-visible { outline: 4px solid var(--blush); outline-offset: 10px; }
@@ -224,13 +231,11 @@
     display: none;
   }
 
-  /* A pretend card terminal: slides up, "takes" his phone, stays on "paid". Nothing is paid. */
+  /* A pretend card terminal: slides up, "takes" his phone, stays on the date stamp. Nothing is paid. */
   .terminal {
     --pay: 8s 6s both;
-    display: none;
-    position: fixed;
+    position: relative;
     z-index: 2;
-    inset: auto 0 5vmin;
     width: 18rem;
     max-width: 84vw;
     margin-inline: auto;
@@ -253,10 +258,12 @@
   }
   .screen { display: grid; padding: 1.2rem; border-radius: 1.2rem; background: #1D0308; }
   .screen > * { grid-area: 1 / 1; display: grid; gap: .6rem; }
+  .bill { opacity: 0; }
   .bill small { margin-top: .6rem; opacity: .75; }
-  .paid { place-content: center; justify-items: center; color: var(--gold); font-weight: 600; }
-  .paid b { font-size: 5rem; line-height: 1; }
-  .phone { position: absolute; top: 28%; right: 1rem; font-size: 4.5rem; line-height: 1; }
+  .paid { place-content: center; justify-items: center; gap: 1.4rem; color: var(--gold); font-weight: 600; }
+  .since { font: 1.2rem/1.2 Caprasimo, "Cooper Black", Georgia, serif; color: var(--blush); text-align: center; }
+  .since b { display: block; font-size: 2rem; font-weight: 400; color: var(--gold); white-space: nowrap; }
+  .phone { opacity: 0; position: absolute; top: 28%; right: 1rem; font-size: 4.5rem; line-height: 1; }
 
   @media (min-aspect-ratio: 1/1) and (min-width: 36rem) {
     .date { flex-direction: row; justify-content: space-between; margin-block: auto; }
@@ -274,22 +281,31 @@
     .asleep span { animation: breathe 5s ease-in-out infinite; }
     dialog i { display: block; animation: fall linear both; }
     .dots.wrong { animation: shake .4s; }
+    .ask:not(.seen) :is(span, button) { opacity: 0; }
+    .ask span { display: inline-block; }
+    .seen span { animation: rise .6s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+    .seen span:nth-child(2) { animation-delay: .35s; }
+    .seen span:nth-child(3) { animation-delay: .7s; }
+    .seen span:nth-child(4) { animation-delay: 1.05s; }
+    .seen span:nth-child(5) { animation-delay: 1.4s; }
+    .seen button { animation: pop .5s 2.8s cubic-bezier(.2, 1.6, .4, 1) backwards; }
     .no { transition: translate .15s ease-out; }
     .terminal { animation: slide var(--pay); }
     .bill { animation: bill var(--pay); }
     .paid { animation: paid var(--pay); }
     .phone { animation: tap var(--pay); }
   }
-  /* The terminal only shows where it fits next to the words: below them, or beside them. */
-  @media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 1/1) and (min-height: 35rem) {
+  /* The terminal stays on screen where it fits, below or beside the words. Elsewhere he scrolls down to it. */
+  @media (max-aspect-ratio: 1/1) and (min-height: 35rem) {
     dialog[open] { padding-bottom: calc(15rem + 8vmin); }
-    .terminal { display: block; }
+    .terminal { position: fixed; inset: auto 0 5vmin; }
   }
-  @media (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 1/1) and (min-width: 36rem) and (min-height: 18rem) {
+  @media (min-aspect-ratio: 1/1) and (min-width: 36rem) and (min-height: 18rem) {
     dialog[open] { padding-right: calc(18rem + 10vmin); }
-    .terminal { display: block; inset: 0 5vmin 0 auto; height: fit-content; margin-block: auto; }
+    .terminal { position: fixed; inset: 0 5vmin 0 auto; height: fit-content; margin-block: auto; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes pop { from { opacity: 0; scale: 0; } }
   @keyframes shake { 20%, 60% { transform: translateX(-1rem); } 40%, 80% { transform: translateX(1rem); } }
   @keyframes slide { 0% { transform: translateY(100vh); } 8%, 100% { transform: none; } }
   @keyframes bill { 0%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
@@ -335,7 +351,7 @@
     <li class="panel">I love the way you smile</li>
     <li class="panel">I love making you laugh and smile</li>
     <li class="panel">I love the way you talk and nerd out</li>
-    <li class="panel">You make me happy, and you make me laugh when you’re being your autistic&nbsp;self</li>
+    <li class="panel long">You make me happy, and you make me laugh when you’re being your autistic&nbsp;self</li>
     <li class="panel">I love how we both love chicken</li>
   </ul>
 
@@ -380,17 +396,17 @@
   </section>
 
   <ul>
-    <li class="panel">I love looking at you, and I love how you always ask if I like you or love you</li>
-    <li class="panel">I notice every detail in your face and your voice. I know when you’re sad, overthinking or happy.</li>
+    <li class="panel long">I love looking at you, and I love how you always ask if I like you or love you</li>
+    <li class="panel long">I notice every detail in your face and your voice. I know when you’re sad, overthinking or&nbsp;happy.</li>
     <li class="panel asleep"><span>I love watching you sleep</span></li>
     <li class="panel">I love that we talk about God and go to Mass together</li>
-    <li class="panel">My love, I’ll be your shoulder to cry on. I know you’re independent, but I’m here for you too, my love.</li>
+    <li class="panel long">My love, I’ll be your shoulder to cry on. I&nbsp;know&nbsp;you’re independent, but I’m here for you too, my love.</li>
   </ul>
 
   <section class="panel ask">
-    <h2>Can I be your boyfriend?</h2>
+    <h2 aria-label="Can I be your boyfriend?"><span>Can</span> <span>I</span> <span>be</span> <span>your</span> <span>boyfriend?</span></h2>
     <div class="choice">
-      <button type="button" onclick="answer.showModal()">Yes</button>
+      <button type="button" class="yes">Yes</button>
       <button type="button" class="no">No</button>
     </div>
   </section>
@@ -400,18 +416,18 @@
   <p>You said yes!</p>
   <p class="love">I love you so much. <small>Now come tell me in person.</small></p>
   <p class="order">Yes, I’ll order your Whopper&nbsp;Jr, medium fries and large Coke&nbsp;Zero, and pay with Apple&nbsp;Pay.</p>
-  <div class="terminal" aria-hidden="true">
+  <div class="terminal">
     <div class="screen">
-      <div class="bill">
+      <div class="bill" aria-hidden="true">
         <b>Apple Pay</b>
         <span>Whopper Jr</span>
         <span>Medium fries</span>
         <span>Large Coke Zero</span>
         <small>Hold phone here</small>
       </div>
-      <div class="paid"><b>✓</b>Paid with love</div>
+      <div class="paid"><span>✓ Paid with love</span><div class="since">Boyfriends since <b></b></div></div>
     </div>
-    <span class="phone">📱</span>
+    <span class="phone" aria-hidden="true">📱</span>
   </div>
 </dialog>
 
@@ -584,14 +600,31 @@
   view.addEventListener('blur', stop);
   look();
 
+  // The question waits until he is there to see it.
+  const ask = document.querySelector('.ask');
+  new IntersectionObserver(([seen], watch) => {
+    if (!seen.isIntersecting) return;
+    ask.classList.add('seen');
+    watch.disconnect();
+  }, { rootMargin: '0px 0px -50%' }).observe(ask);
+
+  const yes = document.querySelector('.yes');
+  yes.addEventListener('click', () => {
+    answer.querySelector('.since b').textContent = new Date()
+      .toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' }).replaceAll('/', ' / ');
+    answer.showModal();
+  });
+
   // "No" jumps away from a mouse, a finger or the Enter key, so Yes is the only answer.
   const no = document.querySelector('.no');
+  let tried = 0;
   const dodge = () => {
+    yes.style.setProperty('--big', 1.1 ** ++tried);
     const room = no.offsetParent, w = no.offsetWidth, h = no.offsetHeight;
-    const keepClear = [room.querySelector('h2'), no.previousElementSibling];
+    const keepClear = [room.querySelector('h2'), yes];
     const { top } = room.getBoundingClientRect();
     const high = Math.max(0, -top), low = Math.min(room.clientHeight, document.documentElement.clientHeight - top) - h;
-    let x, y, tries = 50;
+    let x, y, tries = 200;
     do {
       x = Math.random() * (room.clientWidth - w);
       y = high + Math.random() * Math.max(0, low - high);
